@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DB Optimizer | Control Center</title>
+
+<style>
+:root {
+  --bg: #0b1120;
+  --panel: #121c2e;
+  --panel2: #17243a;
+  --border: #26354d;
+  --text: #e7edf7;
+  --muted: #91a1b9;
+  --blue: #5794ff;
+  --green: #35c995;
+  --orange: #f4ae58;
+  --red: #f16e78;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Segoe UI, Arial, sans-serif;
+}
+
+.layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+.sidebar {
+  width: 235px;
+  background: #0e1728;
+  border-right: 1px solid var(--border);
+  padding: 28px 18px;
+  flex-shrink: 0;
+}
+
+.brand {
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.5;
+  margin-bottom: 42px;
+}
+
+.brand span { color: var(--blue); }
+
+.nav-label {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin: 20px 10px 12px;
+}
+
+.nav-item {
+  padding: 12px;
+  border-radius: 8px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-bottom: 6px;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.nav-item:hover {
+  background: #172943;
+  color: #fff;
+}
+
+.nav-item.active {
+  background: #1c3151;
+  color: #fff;
+  border: 1px solid #294a78;
+}
+
+.sidebar-note {
+  margin-top: 45px;
+  padding: 13px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+main {
+  flex: 1;
+  min-width: 0;
+  padding: 30px;
+  max-width: 1600px;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+h1 { font-size: 25px; margin: 0 0 7px; }
+.subtitle { color: var(--muted); font-size: 13px; }
+
+button, select {
+  border: 0;
+  border-radius: 7px;
+  padding: 9px 14px;
+  font-weight: 650;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+select {
+  background: #17243a;
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.refresh {
+  color: white;
+  background: #2859a0;
+}
+
+.refresh:hover { background: #3470c4; }
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 28px 0 15px;
+}
+
+.section-heading[id],
+.topbar[id] {
+  scroll-margin-top: 20px;
+}
+
+h2 {
+  font-size: 16px;
+  margin: 0;
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 19px;
+  border-radius: 12px;
+  min-width: 0;
+}
+
+.kpi-label {
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 13px;
+}
+
+.kpi-value {
+  font-size: 29px;
+  font-weight: 750;
+  letter-spacing: -1px;
+}
+
+.kpi-foot {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 9px;
+}
+
+.blue { color: var(--blue); }
+.green { color: var(--green); }
+.orange { color: var(--orange); }
+.red { color: var(--red); }
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.panel-header {
+  padding: 17px 19px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.panel-header small {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 700px;
+}
+
+th {
+  color: var(--muted);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: .7px;
+  font-weight: 650;
+  text-align: left;
+  background: #101a2b;
+}
+
+td, th {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  vertical-align: middle;
+}
+
+td { color: #d5deec; }
+tr:last-child td { border-bottom: 0; }
+
+code {
+  color: #8bb8ff;
+  background: #0b172a;
+  padding: 5px 7px;
+  border-radius: 5px;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pill {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 10px;
+  font-weight: 700;
+  background: #26344a;
+  color: #cbd8eb;
+}
+
+.pill.low { background: #153b35; color: #5de0b2; }
+.pill.medium { background: #45351f; color: #ffc276; }
+.pill.high { background: #48272d; color: #ff9299; }
+
+.actions { white-space: nowrap; }
+
+.approve {
+  background: #176c54;
+  color: white;
+  margin-right: 5px;
+}
+
+.rollback {
+  background: #48272d;
+  color: #ffabb0;
+}
+
+.empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 32px 15px;
+  font-size: 13px;
+}
+
+.audit-table { min-width: 600px; }
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--green);
+  font-size: 12px;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--green);
+}
+
+.footer {
+  color: var(--muted);
+  font-size: 11px;
+  text-align: center;
+  margin-top: 30px;
+}
+
+.error { color: var(--red); }
+
+@media(max-width: 1000px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 650px) {
+  .sidebar { display: none; }
+  main { padding: 20px 13px; }
+  .kpis { grid-template-columns: 1fr 1fr; gap: 9px; }
+  .kpi { padding: 13px; }
+  .kpi-value { font-size: 23px; }
+  h1 { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="brand">DB <span>OPTIMIZER</span><br>Control Center</div>
+
+    <div class="nav-label">WORKSPACE</div>
+
+    <div class="nav-item active" onclick="navigateTo('overview', this)">
+      [01] &nbsp; Overview
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('query-section', this)">
+      [02] &nbsp; Query Monitoring
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('indexes', this)">
+      [03] &nbsp; Index Optimization
+    </div>
+
+    <div class="nav-item" onclick="navigateTo('audit', this)">
+      [04] &nbsp; Audit History
+    </div>
+
+    <div class="sidebar-note">
+      <strong>System status</strong><br><br>
+      <span class="status"><span class="dot"></span> Dashboard connected</span>
+      <br><br>
+      Live data is fetched from your FastAPI backend.
+    </div>
+  </aside>
+
+  <main>
+
+    <header class="topbar" id="overview">
+      <div>
+        <h1>Database Overview</h1>
+        <div class="subtitle">
+          Monitor performance and optimize database operations.
+        </div>
+      </div>
+      <button class="refresh" onclick="load()">Refresh Data</button>
+    </header>
+
+    <div class="section-heading">
+      <div>
+        <h2>Performance Metrics</h2>
+        <div class="section-subtitle">Current database health indicators</div>
+      </div>
+      <small id="lastUpdated" class="subtitle">Loading...</small>
+    </div>
+
+    <section class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">CACHE HIT RATIO</div>
+        <div class="kpi-value blue" id="cache">--</div>
+        <div class="kpi-foot">Database cache efficiency</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">SLOW QUERIES</div>
+        <div class="kpi-value orange" id="slow">--</div>
+        <div class="kpi-foot">Queries above configured threshold</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">SEQUENTIAL SCAN TABLES</div>
+        <div class="kpi-value red" id="seq">--</div>
+        <div class="kpi-foot">Tables flagged by scan detection</div>
+      </div>
+
+      <div class="kpi">
+        <div class="kpi-label">LOCK WAITS</div>
+        <div class="kpi-value green" id="locks">--</div>
+        <div class="kpi-foot">Currently reported lock waits</div>
+      </div>
+    </section>
+
+    <!-- QUERY MONITORING -->
+    <div class="section-heading" id="query-section">
+      <div>
+        <h2>Query Monitoring</h2>
+        <div class="section-subtitle">
+          Top SQL queries ranked by total execution time
+        </div>
+      </div>
+      <span class="pill" id="queryCount">Loading queries...</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <strong style="font-size:13px">Query Performance</strong>
+        <small>PostgreSQL pg_stat_statements</small>
+
+        <select id="queryFilter" onchange="filterQueries()">
+          <option value="all">All Queries</option>
+          <option value="application">Application Queries</option>
+          <option value="system">System Queries</option>
+          <option value="slow">Slow Queries</option>
+        </select>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SQL Query</th>
+              <th>Calls</th>
+              <th>Total Time</th>
+              <th>Avg Time</th>
+              <th>Rows</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="queries">
+            <tr>
+              <td colspan="6" class="empty">Loading queries...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- INDEX RECOMMENDATIONS -->
+    <div class="section-heading" id="indexes">
+      <div>
+        <h2>Index Recommendations</h2>
+        <div class="section-subtitle">
+          Suggested optimizations based on query analysis
+        </div>
+      </div>
+      <span class="pill" id="recCount">0 recommendations</span>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <strong style="font-size:13px">Optimization suggestions</strong>
+        <small>Review before approving changes</small>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Recommended fix</th>
+              <th>Evidence</th>
+              <th>Est. gain</th>
+              <th>Confidence</th>
+              <th>Risk</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="recs">
+            <tr>
+              <td colspan="6" class="empty">Loading recommendations...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- AUDIT HISTORY -->
+    <div class="section-heading" id="audit">
+      <div>
+        <h2>Audit History</h2>
+        <div class="section-subtitle">
+          Record of index changes and system actions
+        </div>
+      </div>
+    </div>
+
+    <section class="panel">
+      <div class="panel-header">
+        <strong style="font-size:13px">Recent activity</strong>
+        <small>Latest recorded actions</small>
+      </div>
+
+      <div class="table-wrap">
+        <table class="audit-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Action</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody id="aud">
+            <tr>
+              <td colspan="3" class="empty">Loading audit history...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="footer">
+      Self-Optimizing AI Database Management - MVP Dashboard
+    </div>
+
+  </main>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function navigateTo(section, item) {
+  const target = document.getElementById(section);
+
+  if (!target) return;
+
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.remove('active');
+  });
+
+  item.classList.add('active');
+
+  target.scrollIntoView({
+    behavior: 'smooth',
+    block: 'start'
+  });
+}
+
+let allQueries = [];
+let allRecommendations = [];
+
+function safe(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+
+function riskClass(value) {
+  const v = String(value ?? '').toLowerCase();
+
+  if (v.includes('high')) return 'high';
+  if (v.includes('medium')) return 'medium';
+
+  return 'low';
+}
+
+function isSystemQuery(query) {
+  return /pg_catalog|pg_stat_|pg_available_extensions|information_schema|pg_show_all_settings|pg_locks|pg_class|pg_attribute|pg_database|pg_type|pg_roles|pg_proc|pg_extension|pg_indexes|pg_tables|pg_namespace/i.test(query);
+}
+
+// Query filters
+function filterQueries() {
+  const filter = $('queryFilter').value;
+  let filtered = allQueries;
+
+  if (filter === 'slow') {
+    filtered = allQueries.filter(x =>
+      Number(x.calls) >= 3 &&
+      Number(x.mean_exec_time) >= 20
+    );
+  }
+
+  if (filter === 'application') {
+    filtered = allQueries.filter(x => !isSystemQuery(x.query));
+  }
+
+  if (filter === 'system') {
+    filtered = allQueries.filter(x => isSystemQuery(x.query));
+  }
+
+  renderQueries(filtered);
+}
+
+// Render query table
+function renderQueries(queryRows) {
+  $('queries').innerHTML = queryRows.length
+    ? queryRows.map(x => {
+        const avg = Number(x.mean_exec_time ?? 0);
+        const calls = Number(x.calls ?? 0);
+
+        const status = calls < 3
+          ? 'LOW SAMPLE'
+          : avg >= 20 ? 'SLOW' : 'NORMAL';
+
+        const statusClass = calls < 3
+          ? 'medium'
+          : avg >= 20 ? 'high' : 'low';
+
+        return `
+          <tr>
+            <td><code>${safe(x.query)}</code></td>
+            <td>${safe(calls)}</td>
+            <td>${Number(x.total_exec_time ?? 0).toFixed(2)} ms</td>
+            <td>${avg.toFixed(2)} ms</td>
+            <td>${safe(x.rows ?? 0)}</td>
+            <td><span class="pill ${statusClass}">${status}</span></td>
+          </tr>
+        `;
+      }).join('')
+    : '<tr><td colspan="6" class="empty">No matching queries found.</td></tr>';
+}
+
+// Render recommendations
+function renderRecommendations(recommendations) {
+  $('recCount').textContent =
+    recommendations.length +
+    (recommendations.length === 1 ? ' recommendation' : ' recommendations');
+
+  $('recs').innerHTML = recommendations.length
+    ? recommendations.map((x, i) => `
+        <tr>
+          <td><code>${safe(x.ddl)}</code></td>
+          <td>${safe(x.reason)}</td>
+          <td class="blue">${safe(x.est_gain_pct)}%</td>
+          <td>${safe(x.confidence)}</td>
+          <td><span class="pill ${riskClass(x.risk)}">${safe(x.risk)}</span></td>
+          <td class="actions">
+            <button class="approve" onclick="ap(${i})">Approve</button>
+            <button class="rollback"
+              onclick="rb('${safe(x.table)}','${safe(x.column)}')">Rollback</button>
+          </td>
+        </tr>
+      `).join('')
+    : '<tr><td colspan="6" class="empty">No recommendations right now. The database may already have suitable indexes, or no query currently meets the recommendation criteria.</td></tr>';
+}
+
+// Render audit history
+function renderAudit(auditEntries) {
+  const entries = Array.isArray(auditEntries)
+    ? auditEntries
+    : Array.isArray(auditEntries?.value)
+      ? auditEntries.value
+      : [];
+
+  $('aud').innerHTML = entries.length
+    ? entries.map(x => `
+        <tr>
+          <td>${safe(new Date(x.ts * 1000).toLocaleString())}</td>
+          <td>${safe(x.action)}</td>
+          <td>${safe(JSON.stringify(x.detail ?? {}))}</td>
+        </tr>
+      `).join('')
+    : '<tr><td colspan="3" class="empty">No audit history available.</td></tr>';
+}
+
+// Load one API independently
+async function fetchJSON(url) {
+  const response = await fetch(url);
+
+  if (!response.ok) {
+    throw new Error(`${url} returned HTTP ${response.status}`);
+  }
+
+  return response.json();
+}
+
+// Load dashboard data
+async function load() {
+  $('lastUpdated').textContent = 'Updating...';
+
+  const tasks = [
+    { name: 'snapshot', url: '/api/snapshot' },
+    { name: 'recommendations', url: '/api/recommendations' },
+    { name: 'audit', url: '/api/audit' },
+    { name: 'queries', url: '/api/queries' }
+  ];
+
+  const results = await Promise.allSettled(
+    tasks.map(task => fetchJSON(task.url))
+  );
+
+  let failed = [];
+
+  results.forEach((result, index) => {
+    const name = tasks[index].name;
+
+    if (result.status === 'rejected') {
+      console.error(`Failed to load ${name}:`, result.reason);
+      failed.push(name);
+
+      if (name === 'queries') {
+        $('queries').innerHTML =
+          '<tr><td colspan="6" class="empty error">Unable to load queries.</td></tr>';
+      }
+
+      if (name === 'recommendations') {
+        $('recs').innerHTML =
+          '<tr><td colspan="6" class="empty error">Unable to load recommendations.</td></tr>';
+      }
+
+      if (name === 'audit') {
+        $('aud').innerHTML =
+          '<tr><td colspan="3" class="empty error">Unable to load audit history.</td></tr>';
+      }
+
+      if (name === 'snapshot') {
+        $('cache').textContent = '--';
+        $('slow').textContent = '--';
+        $('seq').textContent = '--';
+        $('locks').textContent = '--';
+      }
+
+      return;
+    }
+
+    const data = result.value;
+
+    try {
+      if (name === 'snapshot') {
+        $('cache').textContent =
+          ((data.cache_hit ?? 0) * 100).toFixed(2) + '%';
+
+        $('slow').textContent = data.slow_queries?.length ?? 0;
+        $('seq').textContent = data.seq_scan_tables?.length ?? 0;
+        $('locks').textContent = data.lock_waits ?? 0;
+      }
+
+      if (name === 'queries') {
+        allQueries = data.queries ?? [];
+
+        $('queryCount').textContent =
+          allQueries.length +
+          (allQueries.length === 1 ? ' query' : ' queries');
+
+        filterQueries();
+      }
+
+      if (name === 'recommendations') {
+        allRecommendations = data.index_recommendations ?? [];
+        renderRecommendations(allRecommendations);
+      }
+
+      if (name === 'audit') {
+        renderAudit(data);
+      }
+    } catch (error) {
+      console.error(`Error rendering ${name}:`, error);
+      failed.push(name);
+    }
+  });
+
+  $('lastUpdated').textContent =
+    failed.length
+      ? 'Some data could not be updated'
+      : 'Last updated: ' + new Date().toLocaleTimeString();
+}
+
+// Approve index recommendation
+async function ap(i) {
+  if (!confirm('Approve and apply this index recommendation?')) return;
+
+  try {
+    const response = await fetch('/api/approve/' + i, {
+      method: 'POST'
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(JSON.stringify(result));
+    }
+
+    alert(JSON.stringify(result, null, 2));
+    await load();
+
+  } catch (error) {
+    alert('Approval request failed: ' + error.message);
+  }
+}
+
+// Rollback index
+async function rb(t, c) {
+  if (!confirm('Are you sure you want to rollback this index?')) return;
+
+  try {
+    const response = await fetch(
+      `/api/rollback/${encodeURIComponent(t)}/${encodeURIComponent(c)}`,
+      { method: 'POST' }
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(JSON.stringify(result));
+    }
+
+    alert(JSON.stringify(result, null, 2));
+    await load();
+
+  } catch (error) {
+    alert('Rollback request failed: ' + error.message);
+  }
+}
+
+// Initial dashboard load
+load();
+</script>
+
+</body>
+</html>
+```

@@ -1,0 +1,44 @@
+{
+ "before": {
+  "orders_by_customer": {
+   "mean": 1.65,
+   "p95": 2.81
+  },
+  "customers_by_email": {
+   "mean": 6.5,
+   "p95": 7.89
+  },
+  "orders_by_id": {
+   "mean": 0.81,
+   "p95": 1.44
+  }
+ },
+ "collector_ms_per_snapshot": 431.9,
+ "recommend_ms": 163.8,
+ "recommendations": [],
+ "unused": [
+  {
+   "index": "idx_unused_amount",
+   "table": "orders",
+   "size_mb": 31.6,
+   "ddl": "DROP INDEX CONCURRENTLY idx_unused_amount;",
+   "reason": "Never scanned since stats reset; costs writes and storage."
+  }
+ ],
+ "apply": [],
+ "after": {
+  "orders_by_customer": {
+   "mean": 0.46,
+   "p95": 0.67
+  },
+  "customers_by_email": {
+   "mean": 5.58,
+   "p95": 6.07
+  },
+  "orders_by_id": {
+   "mean": 0.33,
+   "p95": 0.45
+  }
+ },
+ "index_size_mb": 9.3
+}
